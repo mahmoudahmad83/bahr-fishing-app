@@ -1,0 +1,36 @@
+# Runs the API and its database on any machine you have (a home PC, a mini PC, a free-tier VM).
+# Copy .env.example to .env and set your own values first.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fishing
+      POSTGRES_USER: fishing
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fishing"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=db;Database=fishing;Username=fishing;Password=${DB_PASSWORD}
+      Registration__InviteCode: ${INVITE_CODE:?set INVITE_CODE in .env}
+      Photos__Directory: /data/photos
+      DataProtection__KeysDirectory: /data/keys
+    volumes:
+      - appdata:/data
+    ports:
+      - "8080:8080"
+
+volumes:
+  db:
+  appdata:

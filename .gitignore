@@ -1,0 +1,10 @@
+.env
+bin/
+obj/
+App_Data/
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+.DS_Store

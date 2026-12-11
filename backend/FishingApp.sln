@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{12E41D94-1BB8-4210-ADF8-9B9C4475790C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FishingApp.Api", "src\FishingApp.Api\FishingApp.Api.csproj", "{5CF79BA9-7188-4154-BEDA-579B940638B3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{17B81211-B22E-4D71-8260-F3839A9EF162}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FishingApp.Tests", "tests\FishingApp.Tests\FishingApp.Tests.csproj", "{FDE0A14C-81EF-4062-B038-A410A6BA417D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5CF79BA9-7188-4154-BEDA-579B940638B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5CF79BA9-7188-4154-BEDA-579B940638B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5CF79BA9-7188-4154-BEDA-579B940638B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5CF79BA9-7188-4154-BEDA-579B940638B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FDE0A14C-81EF-4062-B038-A410A6BA417D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FDE0A14C-81EF-4062-B038-A410A6BA417D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FDE0A14C-81EF-4062-B038-A410A6BA417D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FDE0A14C-81EF-4062-B038-A410A6BA417D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5CF79BA9-7188-4154-BEDA-579B940638B3} = {12E41D94-1BB8-4210-ADF8-9B9C4475790C}
+		{FDE0A14C-81EF-4062-B038-A410A6BA417D} = {17B81211-B22E-4D71-8260-F3839A9EF162}
+	EndGlobalSection
+EndGlobal
