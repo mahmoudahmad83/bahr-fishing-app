@@ -20,19 +20,29 @@ public class OpenMeteoClient(HttpClient http, IConfiguration config) : IForecast
     string WeatherBase => config["OpenMeteo:WeatherUrl"] ?? "https://api.open-meteo.com/v1/forecast";
     string MarineBase => config["OpenMeteo:MarineUrl"] ?? "https://marine-api.open-meteo.com/v1/marine";
 
+    /// <summary>Days of forecast to ask for. Open-Meteo's weather API serves up to 16.</summary>
+    int Days => Math.Clamp(config.GetValue("Forecast:Days", 10), 1, 16);
+
     public async Task<CellForecast> FetchAsync(double lat, double lon, CancellationToken ct)
     {
         var pos = string.Create(CultureInfo.InvariantCulture, $"latitude={lat}&longitude={lon}");
-        const string common = "timezone=GMT&timeformat=unixtime&past_days=1&forecast_days=7";
+        string Common(int days) => $"timezone=GMT&timeformat=unixtime&past_days=1&forecast_days={days}";
 
         var weatherTask = http.GetStringAsync(
-            $"{WeatherBase}?{pos}&hourly={WeatherVars}&daily=sunrise,sunset&wind_speed_unit=kmh&{common}", ct);
+            $"{WeatherBase}?{pos}&hourly={WeatherVars}&daily=sunrise,sunset&wind_speed_unit=kmh&{Common(Days)}", ct);
+
         // cell_selection=sea picks the nearest sea grid point, so a cell centre on land still gets waves.
-        var marineTask = GetOptionalAsync(
-            $"{MarineBase}?{pos}&hourly={MarineVars}&cell_selection=sea&{common}", ct);
+        // The marine docs list wave, current and sea-temperature models with 10 to 16 days, but the
+        // forecast_days parameter there is described as "up to 8 days". Ask for the full range and fall
+        // back to 8 days if the API refuses; hours it doesn't cover simply have no wave data.
+        string? marineJson = null;
+        foreach (var days in new[] { Days, Math.Min(Days, 8) }.Distinct())
+        {
+            marineJson = await GetOptionalAsync($"{MarineBase}?{pos}&hourly={MarineVars}&cell_selection=sea&{Common(days)}", ct);
+            if (marineJson is not null) break;
+        }
 
         using var weather = JsonDocument.Parse(await weatherTask);
-        var marineJson = await marineTask;
         using var marine = marineJson is null ? null : JsonDocument.Parse(marineJson);
 
         return Parse(lat, lon, weather.RootElement, marine?.RootElement);

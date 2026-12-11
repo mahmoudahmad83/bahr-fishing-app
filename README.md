@@ -9,8 +9,8 @@ First version (from the "Fishing app plan" doc):
 | --- | --- |
 | Spot map with saved spots (shore, pier, boat, shore direction) | Map tab, long-press to add |
 | Conditions card: wind, gusts, onshore/offshore, waves, swell, sea and air temperature, pressure trend, sea level, current | Spot screen |
-| Fishing-window score 1–5 with written reasons, today + 3 days, against your own limits | Spot screen |
-| 7-day wind and wave chart with your limits and an hourly score strip | Spot screen |
+| Fishing-window rating of 1–5 fish with written reasons, for up to 10 days, against your own limits. Days 1–3 are the reliable range; days 4–10 are marked “Early guess, may change” | Spot screen |
+| 10-day wind and wave chart with your limits, an hourly score strip and the early-guess days shaded | Spot screen |
 | Sun and moon: sunrise, sunset, moon phase, moonrise, moonset (worked out on the phone) | Spot screen |
 | Catch log: photo, species, size, bait/method, released/kept; position and conditions saved automatically | Catches tab |
 | Sign-in and sync (email + password, invite code for the group) | Server |
@@ -24,7 +24,7 @@ Catches are always private.
 
 | Piece | Free source | Note |
 | --- | --- | --- |
-| Weather, wind, waves, sea temperature, sea level | [Open-Meteo](https://open-meteo.com) weather + marine APIs, no key | Free tier is for non-commercial use; the app credits Open-Meteo (CC BY 4.0). Forecasts are cached per 0.1° cell and refreshed every 2 h, so a few friends use a few hundred calls a day against a 10,000/day limit. |
+| Weather, wind, waves, sea temperature, sea level | [Open-Meteo](https://open-meteo.com) weather + marine APIs, no key | Free tier is for non-commercial use; the app credits Open-Meteo (CC BY 4.0). Forecasts are cached per 0.1° cell and refreshed every 2 h, so a few friends use a few hundred calls a day against a 10,000/day limit. The app asks for 10 days; if the marine API refuses more than 8, it retries with 8 and the last days show wind without waves. |
 | Sun and moon | [SunCalc](https://github.com/mourner/suncalc) on the phone | BSD-2 |
 | Map | `react-native-maps` (Apple Maps on iPhone, Google Maps on Android inside Expo Go) | No key needed in Expo Go |
 | Server | ASP.NET Core 8 + PostgreSQL/PostGIS in Docker | Runs on any machine you already have |
@@ -102,7 +102,7 @@ Each hour starts at 3 and moves with clear rules, all shown as reasons in the ap
 | Pressure rising 2+ hPa in 3 h | −0.5 |
 | Within 90 minutes of sunrise or sunset | +1 |
 
-A window is a run of hours scoring 4 or 5. Onshore/offshore comes from the direction the shore faces, set per spot.
+Scores round down. A window is a run of hours scoring 4 or 5. Onshore/offshore comes from the direction the shore faces, set per spot.
 The score is guidance only and never a safety check: the marine grid is about 8 km and coarse along the coast.
 
 ## Not in this version

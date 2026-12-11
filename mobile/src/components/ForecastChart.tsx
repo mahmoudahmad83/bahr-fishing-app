@@ -49,6 +49,8 @@ export function ForecastChart({ hours, maxWindKmh, maxWaveM }: { hours: ScoredHo
     .filter(({ d }) => cairoHour(d) === 0);
 
   const unit = knots ? 'kn' : 'km/h';
+  // Days 1 to 3 (today + 2) are firm; everything after the third Cairo midnight is an early guess.
+  const earlyFrom = dayStarts[2]?.i ?? null;
 
   return (
     <Card title={t('forecast7')}>
@@ -62,9 +64,16 @@ export function ForecastChart({ hours, maxWindKmh, maxWaveM }: { hours: ScoredHo
             {dayStarts.map(({ i, d }) => (
               <G key={i}>
                 <Line x1={x(i)} x2={x(i)} y1={STRIP} y2={waveY0 + PANEL} stroke={colors.line} strokeWidth={1} />
-                {x(i) + 26 < PAD.left + w && <SvgText x={x(i) + 3} y={height - 4} fontSize={10} fill={colors.muted}>{weekdayOf(d, lang)}</SvgText>}
+                {x(i) + 22 < PAD.left + w && <SvgText x={x(i) + 3} y={height - 4} fontSize={10} fill={colors.muted}>{weekdayOf(d, lang)}</SvgText>}
               </G>
             ))}
+
+            {earlyFrom != null && (
+              <G>
+                <Rect x={x(earlyFrom)} y={STRIP} width={PAD.left + w - x(earlyFrom)} height={waveY0 + PANEL - STRIP} fill="#f1ebdd" fillOpacity={0.7} />
+                <SvgText x={x(earlyFrom) + 4} y={STRIP + 14} fontSize={10} fill="#7a6a45" fontWeight="700">{t('earlyGuess')}</SvgText>
+              </G>
+            )}
 
             <Axis y0={windY0} top={windTop} label={unit} />
             <Line x1={PAD.left} x2={PAD.left + w} y1={yWind(maxWindKmh)} y2={yWind(maxWindKmh)} stroke={colors.bad} strokeDasharray="4 3" />

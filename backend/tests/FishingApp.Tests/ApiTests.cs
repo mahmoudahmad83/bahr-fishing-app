@@ -20,10 +20,10 @@ public class FakeProvider : IForecastProvider
     {
         Interlocked.Increment(ref Calls);
         var start = DateTimeOffset.UtcNow.Date.AddDays(-1);
-        var hours = Enumerable.Range(0, 24 * 8).Select(i => new HourlyPoint(
+        var hours = Enumerable.Range(0, 24 * 11).Select(i => new HourlyPoint(
             new DateTimeOffset(start.AddHours(i), TimeSpan.Zero), 24, 1013, 10 + i % 5, 320, 18, 0, 10,
             0.4, 330, 4, 0.2, 330, 7, 24.5, 0.1, 0.4, 160)).ToList();
-        var days = Enumerable.Range(0, 8).Select(d =>
+        var days = Enumerable.Range(0, 11).Select(d =>
         {
             var day = new DateTimeOffset(start.AddDays(d), TimeSpan.Zero);
             return new SunDay(DateOnly.FromDateTime(day.UtcDateTime), day.AddHours(4.4), day.AddHours(14.8));
@@ -137,7 +137,11 @@ public class ApiTests(ApiFactory f) : IClassFixture<ApiFactory>, IAsyncLifetime
         Assert.Equal("cross", now.GetProperty("windRelation").GetString()); // NW wind on an east-facing beach
         Assert.True(now.GetProperty("reasons").GetArrayLength() > 0);
         Assert.True(cond.GetProperty("hours").GetArrayLength() >= 24 * 6);
-        Assert.InRange(cond.GetProperty("days").GetArrayLength(), 3, 4);
+        var outlook = cond.GetProperty("days").EnumerateArray().ToList();
+        Assert.InRange(outlook.Count, 9, 10); // today + 9 more; the last day may be cut by the UTC/Cairo shift
+        Assert.All(outlook.Take(3), d => Assert.Equal("firm", d.GetProperty("confidence").GetString()));
+        Assert.All(outlook.Skip(3), d => Assert.Equal("early", d.GetProperty("confidence").GetString()));
+        Assert.Equal(1, outlook[0].GetProperty("dayNumber").GetInt32());
     }
 
     [Fact]

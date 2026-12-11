@@ -108,6 +108,7 @@ public class ScorerTests
 
         Assert.Equal(2, days.Count);
         Assert.Equal(new DateOnly(2026, 12, 11), days[0].Date);
+        Assert.Equal("firm", days[0].Confidence);
         Assert.Equal(5, days[0].BestScore);
         Assert.Contains(days[0].Windows, w => w.Start <= sun[0].Sunrise && w.End >= sun[0].Sunrise && w.Score == 5);
     }
@@ -135,6 +136,19 @@ public class ScorerTests
         Assert.Equal(0.42, f.Hours[1].WaveM);
         Assert.Equal(24.6, f.Hours[1].SeaTempC);
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1765426020), f.Days[0].Sunrise);
+    }
+
+    [Fact]
+    public void Days_after_the_third_are_early_guesses()
+    {
+        var start = new DateTimeOffset(2026, 12, 10, 22, 0, 0, TimeSpan.Zero);
+        var hours = Enumerable.Range(0, 24 * 10).Select(i => Hour(start.AddHours(i))).ToList();
+        var f = new CellForecast(27.2, 33.8, hours, []);
+        var days = WindowScorer.Outlook(WindowScorer.ScoreAll(f, Beach, Limits), [], now: start);
+        Assert.Equal(10, days.Count);
+        Assert.Equal(new[] { "firm", "firm", "firm" }, days.Take(3).Select(d => d.Confidence));
+        Assert.All(days.Skip(3), d => Assert.Equal("early", d.Confidence));
+        Assert.Equal(Enumerable.Range(1, 10), days.Select(d => d.DayNumber));
     }
 
     [Theory]

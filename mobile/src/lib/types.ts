@@ -72,6 +72,10 @@ export interface FishingWindow {
 
 export interface DayOutlook {
   date: string;
+  /** 1 = today. */
+  dayNumber: number;
+  /** Days 1 to 3 are "firm"; later days are "early" guesses that may change. */
+  confidence: 'firm' | 'early';
   sunrise: string | null;
   sunset: string | null;
   bestScore: number;

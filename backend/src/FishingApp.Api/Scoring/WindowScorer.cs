@@ -21,7 +21,9 @@ public record ScoredHour(
 
 public record Window(DateTimeOffset Start, DateTimeOffset End, int Score, List<Reason> Reasons);
 
-public record DayOutlook(DateOnly Date, DateTimeOffset? Sunrise, DateTimeOffset? Sunset, int BestScore, DateTimeOffset? BestHour, List<Window> Windows);
+/// <summary>How far to trust a day: "firm" for today and the next 2 days, "early" beyond that.</summary>
+public record DayOutlook(DateOnly Date, int DayNumber, string Confidence, DateTimeOffset? Sunrise, DateTimeOffset? Sunset,
+    int BestScore, DateTimeOffset? BestHour, List<Window> Windows);
 
 public record Limits(double MaxWindKmh, double MaxWaveM)
 {
@@ -179,8 +181,11 @@ public static class WindowScorer
         return null;
     }
 
-    /// <summary>Best windows (runs of hours scoring 4+) for today and the next 3 days, in Cairo local days.</summary>
-    public static List<DayOutlook> Outlook(IReadOnlyList<ScoredHour> hours, IReadOnlyList<SunDay> days, DateTimeOffset now, int dayCount = 4)
+    /// <summary>Days 1 to 3 (today and the next two) are the reliable range; later days are early guesses.</summary>
+    public const int FirmDays = 3;
+
+    /// <summary>Best windows (runs of hours scoring 4+) per Cairo local day, up to 10 days from today.</summary>
+    public static List<DayOutlook> Outlook(IReadOnlyList<ScoredHour> hours, IReadOnlyList<SunDay> days, DateTimeOffset now, int dayCount = 10)
     {
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, Cairo).DateTime);
         var result = new List<DayOutlook>();
@@ -212,7 +217,7 @@ public static class WindowScorer
 
             var top = dayHours.MaxBy(h => h.Score)!;
             var sun = days.FirstOrDefault(d => d.Sunrise is { } sr && LocalDate(sr) == date);
-            result.Add(new DayOutlook(date, sun?.Sunrise, sun?.Sunset, top.Score, top.Hour.Time,
+            result.Add(new DayOutlook(date, k + 1, k < FirmDays ? "firm" : "early", sun?.Sunrise, sun?.Sunset, top.Score, top.Hour.Time,
                 windows.OrderByDescending(w => w.Score).ThenBy(w => w.Start).Take(3).OrderBy(w => w.Start).ToList()));
         }
         return result;
