@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { useApp } from '../lib/app-context';
-import { dayOf, scoreColor } from '../lib/format';
+import { scoreColor, weekdayOf } from '../lib/format';
 import type { ScoredHour } from '../lib/types';
 import { Card, colors, s } from './ui';
 
@@ -56,25 +56,25 @@ export function ForecastChart({ hours, maxWindKmh, maxWaveM }: { hours: ScoredHo
         {width > 0 && (
           <Svg width={width} height={height}>
             {hours.map((h, i) => (
-              <Rect key={i} x={x(i)} y={0} width={w / hours.length + 0.5} height={STRIP} fill={scoreColor(h.score)} />
+              <Rect key={i} x={x(i)} y={0} width={w / hours.length + 0.5} height={STRIP} fill={scoreColor(h.score)} rx={1} />
             ))}
 
             {dayStarts.map(({ i, d }) => (
               <G key={i}>
                 <Line x1={x(i)} x2={x(i)} y1={STRIP} y2={waveY0 + PANEL} stroke={colors.line} strokeWidth={1} />
-                <SvgText x={x(i) + 3} y={height - 4} fontSize={10} fill={colors.muted}>{dayOf(d, lang).split(',')[0]}</SvgText>
+                {x(i) + 26 < PAD.left + w && <SvgText x={x(i) + 3} y={height - 4} fontSize={10} fill={colors.muted}>{weekdayOf(d, lang)}</SvgText>}
               </G>
             ))}
 
             <Axis y0={windY0} top={windTop} label={unit} />
             <Line x1={PAD.left} x2={PAD.left + w} y1={yWind(maxWindKmh)} y2={yWind(maxWindKmh)} stroke={colors.bad} strokeDasharray="4 3" />
             <Path d={line(gusts, yWind)} stroke={colors.sea} strokeOpacity={0.45} strokeWidth={1} strokeDasharray="2 2" fill="none" />
-            <Path d={line(winds, yWind)} stroke={colors.sea} strokeWidth={2} fill="none" />
+            <Path d={line(winds, yWind)} stroke={colors.sea} strokeWidth={2.2} fill="none" strokeLinejoin="round" />
 
             <Axis y0={waveY0} top={waveTop} label="m" />
             {hasWaves && (
               <>
-                <Path d={waveArea} fill={colors.sea} fillOpacity={0.25} stroke={colors.seaDark} strokeWidth={1.5} />
+                <Path d={waveArea} fill={colors.lagoon} fillOpacity={0.22} stroke={colors.lagoon} strokeWidth={1.5} />
                 <Line x1={PAD.left} x2={PAD.left + w} y1={yWave(maxWaveM)} y2={yWave(maxWaveM)} stroke={colors.bad} strokeDasharray="4 3" />
               </>
             )}

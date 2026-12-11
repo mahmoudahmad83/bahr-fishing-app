@@ -8,10 +8,12 @@ import { useApp } from '../../lib/app-context';
 import { useCachedQuery } from '../../lib/query';
 import type { Spot } from '../../lib/types';
 import { colors, s } from '../../components/ui';
+import { FishIcon } from '../../components/Fish';
+import { LocateIcon } from '../../components/Icons';
 
 // Hurghada, from El Gouna in the north to Makadi Bay in the south.
 const HURGHADA = { latitude: 27.18, longitude: 33.83, latitudeDelta: 0.45, longitudeDelta: 0.35 };
-const PIN = { shore: '#0b6e99', pier: '#7c3aed', boat: '#d97706' } as const;
+const PIN = { shore: '#0a5c7a', pier: '#7c5cc4', boat: '#ff6b4a' } as const;
 
 export default function MapScreen() {
   const { t } = useApp();
@@ -34,7 +36,13 @@ export default function MapScreen() {
     <View style={{ flex: 1 }}>
       <MapView ref={map} style={{ flex: 1 }} initialRegion={HURGHADA} onLongPress={addSpot} showsUserLocation mapType="hybrid">
         {(spots.data ?? []).map((sp) => (
-          <Marker key={sp.id} coordinate={{ latitude: sp.lat, longitude: sp.lon }} pinColor={PIN[sp.type]}>
+          <Marker key={sp.id} coordinate={{ latitude: sp.lat, longitude: sp.lon }} anchor={{ x: 0.5, y: 1 }}>
+            <View style={{ alignItems: 'center' }}>
+              <View style={{ backgroundColor: PIN[sp.type], borderRadius: 999, paddingHorizontal: 8, paddingVertical: 6, borderWidth: 2, borderColor: colors.white }}>
+                <FishIcon size={12} color={colors.white} />
+              </View>
+              <View style={{ width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderTopWidth: 8, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: colors.white }} />
+            </View>
             <Callout onPress={() => router.push(`/spot/${sp.id}`)}>
               <View style={{ padding: 4, maxWidth: 200 }}>
                 <Text style={{ fontWeight: '700' }}>{sp.name}</Text>
@@ -45,12 +53,12 @@ export default function MapScreen() {
         ))}
       </MapView>
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <View style={{ backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 8, padding: 8, flexShrink: 1 }}>
-          <Text style={{ color: colors.ink }}>{t('longPressHint')}</Text>
+        <View style={[{ backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, flexShrink: 1 }, s.lift]}>
+          <Text style={{ color: colors.ink, fontWeight: '700' }}>{t('longPressHint')}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={t('myLocation')} onPress={goToMe}
-          style={{ backgroundColor: colors.white, borderRadius: 24, width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginStart: 8 }}>
-          <Text style={{ fontSize: 22, color: colors.sea }}>⌖</Text>
+          style={[{ backgroundColor: colors.coral, borderRadius: 28, width: 56, height: 56, alignItems: 'center', justifyContent: 'center', marginStart: 8 }, s.lift]}>
+          <LocateIcon color={colors.white} size={26} />
         </Pressable>
       </View>
     </View>

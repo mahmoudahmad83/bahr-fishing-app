@@ -35,6 +35,17 @@ function fmt(d: Date, lang: Lang, opts: Intl.DateTimeFormatOptions): string {
 export const timeOf = (iso: string | Date, lang: Lang) =>
   fmt(new Date(iso), lang, { hour: '2-digit', minute: '2-digit', hour12: false });
 
+export const weekdayOf = (iso: string | Date, lang: Lang) => fmt(new Date(iso), lang, { weekday: 'short' });
+
+/** "06:00 – 09:00"; a window ending at midnight ends at 24:00, and a whole day is "all day" (null). */
+export function rangeOf(start: string, end: string, lang: Lang): string | null {
+  const a = timeOf(start, lang);
+  let b = timeOf(end, lang);
+  if (b === '00:00') b = '24:00';
+  if (a === '00:00' && b === '24:00') return null;
+  return `${a} – ${b}`;
+}
+
 export const dayOf = (iso: string | Date, lang: Lang) =>
   fmt(new Date(iso), lang, { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -50,5 +61,5 @@ export function cairoDate(d: Date): string {
   }
 }
 
-export const SCORE_COLORS = ['#b42318', '#d97706', '#ca8a04', '#65a30d', '#15803d'];
+export const SCORE_COLORS = ['#e5484d', '#f76b15', '#e8a600', '#46a758', '#12a594'];
 export const scoreColor = (s: number) => SCORE_COLORS[Math.min(5, Math.max(1, s)) - 1];

@@ -3,11 +3,12 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { api } from '../../lib/api';
 import { useApp } from '../../lib/app-context';
 import { arrowRotation, compass, dateTimeOf, fixed } from '../../lib/format';
-import { relationKey } from '../../lib/i18n';
+import { relationKey, type Key } from '../../lib/i18n';
 import { invalidate, useCachedQuery } from '../../lib/query';
 import type { Catch } from '../../lib/types';
+import { FishIcon, FishRating } from '../../components/Fish';
 import { Reasons } from '../../components/Reasons';
-import { Banner, Button, Card, colors, Loading, Row, ScoreBadge, s } from '../../components/ui';
+import { Banner, Button, Card, colors, Loading, Row, s, Stat } from '../../components/ui';
 
 export default function CatchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,41 +26,51 @@ export default function CatchScreen() {
   }
 
   const name = (lang === 'ar' ? c.speciesAr : c.speciesEn) ?? '—';
-  const h = c.conditions?.hour;
+  const cond = c.conditions;
+  const h = cond?.hour;
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.scroll}>
-      <Stack.Screen options={{ title: name }} />
-      {c.hasPhoto && <Image source={api.photoSource(c.id)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 12 }} />}
-      <Card>
-        <Row label={t('when')} value={dateTimeOf(c.caughtAt, lang)} />
-        {c.spotName && <Row label={t('spot')} value={c.spotName} />}
-        <Row label={t('length')} value={fixed(c.lengthCm, 0)} />
-        <Row label={t('weight')} value={fixed(c.weightKg, 2)} />
-        {c.baitOrMethod && <Row label={t('bait')} value={c.baitOrMethod} />}
-        <Row label="" value={c.released ? t('released') : t('kept')} />
-        {c.notes && <Text style={{ marginTop: 8, color: colors.ink }}>{c.notes}</Text>}
-      </Card>
+      <Stack.Screen options={{ title: '', headerShadowVisible: false, headerStyle: { backgroundColor: colors.seaDark } }} />
+      {c.hasPhoto
+        ? <Image source={api.photoSource(c.id)} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 20 }} />
+        : <View style={{ height: 130, borderRadius: 20, backgroundColor: colors.foam, alignItems: 'center', justifyContent: 'center' }}><FishIcon size={52} color={colors.sea} /></View>}
+      <View>
+        <Text style={s.h1}>{name}</Text>
+        <Text style={s.muted}>{dateTimeOf(c.caughtAt, lang)}{c.spotName ? ` · ${c.spotName}` : ''}</Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Stat label={t('length')} value={fixed(c.lengthCm, 0)} />
+        <Stat label={t('weight')} value={fixed(c.weightKg, 1)} />
+        <Stat label={t('releasedOrKept')} value={c.released ? t('released') : t('kept')} />
+      </View>
+      {(c.baitOrMethod || c.notes) && (
+        <Card>
+          {c.baitOrMethod && <Row label={t('bait')} value={c.baitOrMethod} />}
+          {c.notes && <Text style={{ marginTop: 8, color: colors.ink }}>{c.notes}</Text>}
+        </Card>
+      )}
 
-      <Card title={t('conditionsAtCatch')} right={c.conditions ? <ScoreBadge score={c.conditions.score} size="sm" /> : undefined}>
-        {!h ? <Text style={s.muted}>{t('noConditions')}</Text> : (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              {h.windFromDeg != null && <Text style={{ fontSize: 20, color: colors.sea, transform: [{ rotate: arrowRotation(h.windFromDeg) }] }}>↑</Text>}
-              <Text style={{ fontWeight: '700' }}>
-                {wind(h.windKmh)} {compass(h.windFromDeg, lang)}
-                {c.conditions!.windRelation !== 'none' ? ` · ${t(relationKey(c.conditions!.windRelation))}` : ''}
-              </Text>
+      <Card title={t('conditionsAtCatch')}>
+        {!h || !cond ? <Text style={s.muted}>{t('noConditions')}</Text> : (
+          <View style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+              <FishRating score={cond.score} size={18} />
+              <Text style={{ fontWeight: '800', color: colors.ink }}>{cond.overLimit ? t('overLimit') : t(`score_${cond.score}` as Key)}</Text>
             </View>
-            <Row label={t('waves')} value={fixed(h.waveM, 1, ' m')} />
-            <Row label={t('seaTemp')} value={fixed(h.seaTempC, 1, ' °C')} />
-            <Row label={t('pressure')} value={fixed(h.pressureHpa, 0, ' hPa')} />
-            <View style={{ marginTop: 8 }}><Reasons reasons={c.conditions!.reasons} /></View>
-          </>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Stat label={t('windLabel')} value={wind(h.windKmh)}
+                sub={`${compass(h.windFromDeg, lang)}${cond.windRelation !== 'none' ? ' · ' + t(relationKey(cond.windRelation)) : ''}`}
+                icon={h.windFromDeg != null ? <Text style={{ color: colors.sea, transform: [{ rotate: arrowRotation(h.windFromDeg) }] }}>↑</Text> : undefined} />
+              <Stat label={t('waves')} value={fixed(h.waveM, 1, ' m')} />
+              <Stat label={t('seaTemp')} value={fixed(h.seaTempC, 1, '°')} />
+            </View>
+            <Reasons reasons={cond.reasons} />
+          </View>
         )}
       </Card>
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}><Button kind="secondary" title={t('edit')} onPress={() => router.push({ pathname: '/catch/new', params: { id: c.id } })} /></View>
         <View style={{ flex: 1 }}><Button kind="danger" title={t('delete')} onPress={remove} /></View>
       </View>

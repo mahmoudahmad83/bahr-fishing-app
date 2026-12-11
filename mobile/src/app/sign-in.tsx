@@ -3,7 +3,9 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, getServerUrl, OfflineError } from '../lib/api';
 import { useApp } from '../lib/app-context';
-import { Banner, Button, Chips, colors, Field, s } from '../components/ui';
+import Svg, { Path } from 'react-native-svg';
+import { Banner, Button, colors, Field, s, Segmented } from '../components/ui';
+import { FishIcon } from '../components/Fish';
 import type { Lang } from '../lib/i18n';
 
 export default function SignIn() {
@@ -34,13 +36,23 @@ export default function SignIn() {
   }
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={[s.screen, { backgroundColor: colors.seaDark }]} edges={['top']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[s.scroll, { paddingTop: 40 }]} keyboardShouldPersistTaps="handled">
-          <Text style={[s.h1, { fontSize: 28, color: colors.seaDark }]}>{t('appName')}</Text>
-          <View style={{ alignItems: 'flex-start', marginVertical: 8 }}>
-            <Chips<Lang> value={lang} onChange={setLang} options={[{ value: 'ar', label: 'العربية' }, { value: 'en', label: 'English' }]} />
+        <ScrollView style={{ backgroundColor: colors.sand }} contentContainerStyle={{ paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+          <View style={{ backgroundColor: colors.seaDark, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 64, overflow: 'hidden' }}>
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 18, opacity: 0.9 }}>
+              <FishIcon size={22} color="#ffb199" />
+              <FishIcon size={16} color="#7fd8cc" />
+              <FishIcon size={12} color="#e8f6f5" />
+            </View>
+            <Text style={{ color: colors.white, fontSize: 34, fontWeight: '800' }}>{t('appName')}</Text>
+            <Text style={{ color: '#bfe1ea', fontSize: 16, marginTop: 6 }}>{t('tagline')}</Text>
+            <Svg style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }} width="100%" height={40} viewBox="0 0 100 40" preserveAspectRatio="none">
+              <Path d="M0 22 C 18 10, 32 34, 50 22 S 82 10, 100 22 L100 40 L0 40Z" fill={colors.sand} />
+            </Svg>
           </View>
+          <View style={[s.scroll, { paddingTop: 4 }]}>
+          <Segmented<Lang> value={lang} onChange={setLang} options={[{ value: 'ar', label: 'العربية' }, { value: 'en', label: 'English' }]} />
           <Field label={t('serverUrl')} value={server} onChangeText={setServer} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
           <Field label={t('email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" />
           <Field label={t('password')} value={password} onChangeText={setPassword} secureTextEntry textContentType={mode === 'in' ? 'password' : 'newPassword'} />
@@ -52,6 +64,7 @@ export default function SignIn() {
             <Text style={{ color: colors.sea, fontWeight: '600' }}>{mode === 'in' ? t('needAccount') : t('haveAccount')}</Text>
           </Pressable>
           <Text style={s.small}>{t('safety')}</Text>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

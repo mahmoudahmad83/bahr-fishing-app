@@ -112,7 +112,7 @@ public static class WindowScorer
             if (wave > limits.MaxWaveM)
             {
                 over = true;
-                reasons.Add(new("waves_over_limit", "bad", new() { ["wave"] = R(wave, 1), ["limit"] = limits.MaxWaveM }));
+                reasons.Add(new("waves_over_limit", "bad", new() { ["wave"] = R(wave, 2), ["limit"] = limits.MaxWaveM }));
             }
             else if (wave <= 0.5 * limits.MaxWaveM)
             {
@@ -160,7 +160,9 @@ public static class WindowScorer
             reasons.Add(new(light, "good"));
         }
 
-        var score = over ? 1 : (int)Math.Clamp(Math.Round(s, MidpointRounding.AwayFromZero), 1, 5);
+        // Round down: half points only count when another reason backs them up, so a 5 needs calm sea
+        // plus dawn, dusk or an offshore wind, and calm night hours top out at 4.
+        var score = over ? 1 : (int)Math.Clamp(Math.Floor(s), 1, 5);
         return new ScoredHour(h, rel, pressureChange3h, over, score, reasons);
     }
 

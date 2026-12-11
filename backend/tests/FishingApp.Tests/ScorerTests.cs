@@ -61,6 +61,21 @@ public class ScorerTests
     }
 
     [Fact]
+    public void Wave_over_limit_reason_keeps_two_decimals()
+    {
+        var s = WindowScorer.Score(Hour(Noon, wind: 5, wave: 1.04), 0, Beach, Limits, Sun);
+        Assert.Equal(1.04, s.Reasons.Single(r => r.Code == "waves_over_limit").Values!["wave"]);
+    }
+
+    [Fact]
+    public void Calm_stable_night_hour_is_4_not_5()
+    {
+        var night = Noon.AddHours(10); // 22:00 Cairo, far from sunrise and sunset
+        var s = WindowScorer.Score(Hour(night, wind: 8, dir: 0), 0.2, Beach, Limits, Sun); // cross-shore
+        Assert.Equal(4, s.Score);
+    }
+
+    [Fact]
     public void Strong_onshore_wind_pulls_the_score_down()
     {
         var onshore = WindowScorer.Score(Hour(Noon, wind: 18, dir: 90, wave: 0.6), 0, Beach, Limits, Sun);
